@@ -1193,6 +1193,9 @@ plot_params_perf <- function(x = fit_gbtree(),
                              print = TRUE,
                              pdfpath = NULL,
                              type = "box") {
+    if (!requireNamespace("ggplot2", quietly = TRUE)) {
+        stop("Package 'ggplot2' is required for this plot. Please install it first.")
+    }
     .data <- ggplot2::.data
     df <- cbind(x$param_grid, x$cv_results)
     params <- colnames(x$param_grid)
@@ -1279,6 +1282,9 @@ get_param_grid <- function(size = "large", nthread = NULL) {
 #' # because it means implementing multi-processing was not a waste of time.
 #'
 benchmark_find_params <- function() {
+    if (!requireNamespace("ggplot2", quietly = TRUE)) {
+        stop("Package 'ggplot2' is required for this plot. Please install it first.")
+    }
     .data <- ggplot2::.data
     RP <- FastRet::RP
     steps <- c(1, 2, 4, 8, 16)

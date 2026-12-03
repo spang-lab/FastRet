@@ -120,10 +120,15 @@ plot_frm <- function(frm = train_frm(verbose = 1),
 #' A string specifying the plot type. Options are: "base" (default) and "ggplot2".
 #'
 plot_boxplot <- function(model = train_frm(), ptype = "base") {
-    .data <- rlang::.data # (1)
-    # (1) To avoid warnings about NSE in ggplot2 calls
-    # (https://ggplot2.tidyverse.org/articles/ggplot2-in-packages.html)
     ptype <- match.arg(ptype, c("base", "ggplot2"))
+    if (ptype == "ggplot2") {
+        if (!requireNamespace("ggplot2", quietly = TRUE)) {
+            stop("Package 'ggplot2' is required for `ptype = \"ggplot2\"`. Please install it first.")
+        }
+        .data <- ggplot2::.data # (1)
+        # (1) To avoid warnings about NSE in ggplot2 calls
+        # (https://ggplot2.tidyverse.org/articles/ggplot2-in-packages.html)
+    }
     if (is.null(model$cv)) {
         stop("Cannot create boxplot: cross-validation was not performed.")
     }

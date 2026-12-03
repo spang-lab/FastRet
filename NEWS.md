@@ -12,6 +12,12 @@
 - `plot_frm()` no longer moves predictions far outside the measured RT range onto the border of that range, and the corresponding legend entry ("y notin [min(x) - mu; max(x) + mu]") and red point color were removed.
   Points are now always drawn at their predicted value, and MSE and MAE are calculated from the unmodified predictions.
 
+- FastRet now requires R >= 4.3.0 (previously 4.1.0).
+  This only states what was already the case for installations from CRAN: the current version of the hard dependency xgboost requires R >= 4.3.0.
+
+- ggplot2 moved from Imports to Suggests and rlang is no longer a dependency.
+  Both were only used by internal helper plots; all plots of the public API and the GUI use base graphics.
+
 
 # FastRet 1.5.4
 
