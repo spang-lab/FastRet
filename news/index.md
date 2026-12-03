@@ -1,5 +1,24 @@
 # Changelog
 
+## FastRet 1.6.0
+
+- FastRet now requires xgboost \>= 3.1.2.1, the first xgboost 3 release
+  on CRAN; support for xgboost 1.7 was dropped. Boosted-tree models
+  saved with xgboost 1.7 cannot be read by xgboost 3 (and vice versa),
+  so [`predict()`](https://rdrr.io/r/stats/predict.html) now stops with
+  a clear message for such models instead of xgboost’s “object is
+  corrupted” error. Affected models must be retrained, which is quick
+  because a model stores its training data in `frm$df`; alternatively,
+  keep using FastRet \<= 1.5.5 with xgboost 1.7. Lasso models are not
+  affected.
+
+- Fixed the xgboost grid search (`train_frm(tune_grid = ...)`, the “Tune
+  hyperparameters” checkbox of the GUI) for xgboost 3: the best boosting
+  iteration was read from an element that xgboost 3 no longer provides,
+  so no parameter set was selected and the final model was silently
+  trained with the default parameters. With xgboost 1.7 the grid search
+  worked as intended.
+
 ## FastRet 1.5.5
 
 - Fixed the cross-validation in

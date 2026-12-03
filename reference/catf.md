@@ -37,7 +37,7 @@ a message.
 
 ``` r
 catf("Hello, %s!", "world")
-#> 2026-12-03 20:17:53.66 Hello, world!
+#> 2026-12-03 21:20:15.74 Hello, world!
 catf("Goodbye", prefix = NULL, end = "!\n")
-#> 2026-12-03 20:17:53.66 Goodbye!
+#> 2026-12-03 21:20:15.74 Goodbye!
 ```

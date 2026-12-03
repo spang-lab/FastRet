@@ -36,6 +36,6 @@ function is used to generate the CDNames object.
 
 ``` r
 X <- analyzeCDNames(df = head(RP, 2), descriptors = CDNames[1:2])
-#> 2026-12-03 20:17:53.13 Descriptor 1/2
-#> 2026-12-03 20:17:53.34 Descriptor 2/2
+#> 2026-12-03 21:20:14.96 Descriptor 1/2
+#> 2026-12-03 21:20:15.51 Descriptor 2/2
 ```
