@@ -692,9 +692,8 @@ get_predictors <- function(frm, base = TRUE, adjust = FALSE) {
         else if (inherits(bm, "glmnet")) rownames(bm$beta)
         else if (inherits(bm, "lm")) names(stats::coef(bm))[-1]
         else if (inherits(bm, "xgb.Booster")) {
-            # For xgboost < 2.0, feature_names is present. For >= 2.0,
-            # variable.names() works.
-            bm$feature_names %||% variable.names(bm)
+            stop_if_legacy_xgb(bm)
+            variable.names(bm)
         } else {
             stop("Unknown model type")
         }
@@ -703,11 +702,33 @@ get_predictors <- function(frm, base = TRUE, adjust = FALSE) {
         else if (inherits(am, "glmnet")) rownames(am$beta)
         else if (inherits(am, "lm")) names(stats::coef(am))[-1]
         else if (inherits(am, "xgb.Booster")) {
-            am$feature_names %||% variable.names(am)
+            stop_if_legacy_xgb(am)
+            variable.names(am)
         } else {
             stop("Unknown model type")
         }
     unique(c(bp, ap))
+}
+
+#' @noRd
+#' @title Stop if a model was trained with xgboost < 3
+#' @description
+#' Boosters created by xgboost 1.x are plain lists holding the serialized model
+#' in element `raw`. xgboost >= 3 can neither use nor convert such objects, so
+#' the only way forward is to retrain the model.
+#' @param model An object of class `xgb.Booster`.
+stop_if_legacy_xgb <- function(model) {
+    if (inherits(model, "xgb.Booster") && !is.null(unclass(model)[["raw"]])) {
+        stop(
+            "This model was trained with xgboost < 3 and cannot be used with the ",
+            "installed xgboost ", as.character(packageVersion("xgboost")), ". ",
+            "Please retrain it, e.g. via ",
+            "`train_frm(frm$df[, c(\"NAME\", \"RT\", \"SMILES\")], method = \"gbtree\")`. ",
+            "Alternatively, use FastRet <= 1.5.5 together with xgboost 1.7.",
+            call. = FALSE
+        )
+    }
+    invisible(model)
 }
 
 #' @export
@@ -1067,7 +1088,7 @@ fit_gbtree <- function(X, y, xgpar = "rpopt", seed = NULL, verbose = 1,
         params, data, nrounds, nfold = nfolds, early_stopping_rounds = 20,
         verbose = xverb
     )
-    nrounds <- cvobj$early_stop$best_iteration %||% cvobj$best_iteration
+    nrounds <- cvobj$early_stop$best_iteration
     xgboost::xgb.train(params, data, nrounds, verbose = xverb)
 }
 
@@ -1146,7 +1167,7 @@ find_params_best <- function(
                 verbose = if (verbose == 2) TRUE else FALSE
             )
             niter <- cv_obj$niter
-            nbest <- cv_obj$best_iteration
+            nbest <- cv_obj$early_stop$best_iteration
             rmse <- cv_obj$evaluation_log$test_rmse_mean[nbest]
             sd <- cv_obj$evaluation_log$test_rmse_std[nbest]
             c(niter = niter, nbest = nbest, rmse = rmse, sd = sd)
