@@ -8,7 +8,9 @@
 #' FastRet Model (FRM). Supports plotting cross-validation (CV) predictions and
 #' fitted predictions on the training set, as well as their adjusted variants
 #' when the model has been adjusted via [adjust_frm()]. Coloring highlights
-#' points within 1 minute of the identity line and simple outliers.
+#' points within 1 minute of the identity line. The legend reports the
+#' coefficient of determination (R squared, `1 - SSE / SST`), the mean squared
+#' error (MSE) and the mean absolute error (MAE).
 #'
 #' @param frm An object of class `frm` as returned by [train_frm()].
 #' @param type Plot type. One of:
@@ -64,15 +66,8 @@ plot_frm <- function(frm = train_frm(verbose = 1),
         "scatter.train.adj" = predict(frm, df, adjust = TRUE)
     )
     is_within_1min <- (y > x - 1 & y < x + 1)
-    is_min_outlier <- (y < (min(x) - mean(x)))
-    is_max_outlier <- (y > (max(x) + mean(x)))
-    is_outlier <- is_min_outlier | is_max_outlier
-    col <- rep("blue", length(y))
-    col[is_within_1min] <- "green"
-    col[is_outlier] <- "red"
-    y[is_min_outlier] <- min(x) - mean(x)
-    y[is_max_outlier] <- max(x) + mean(x)
-    R <- cor(x, y, on_zero_sd = NA)
+    col <- ifelse(is_within_1min, "green", "blue")
+    R2 <- rsq(x, y)
     MSE <- mean((x - y)^2)
     MAE <- mean(abs(x - y))
     x <- dotrafo(x) # (1)
@@ -98,18 +93,17 @@ plot_frm <- function(frm = train_frm(verbose = 1),
         legend = c(
             "Identity",
             sprintf("|y - x| < 1 min (n = %d)", sum(is_within_1min)),
-            sprintf("|y - x| > 1 min (n = %d)", sum(!is_within_1min)),
-            sprintf("y notin [min(x) - mu; max(x) + mu] (n = %d)", sum(is_outlier))
+            sprintf("|y - x| > 1 min (n = %d)", sum(!is_within_1min))
         ),
-        col = c("black", "black", "black", "black"),
-        pt.bg = c(NA, "green", "blue", "red"),
-        pch = c(NA, 21, 21, 21),
-        lty = c(1, 0, 0, 0),
+        col = c("black", "black", "black"),
+        pt.bg = c(NA, "green", "blue"),
+        pch = c(NA, 21, 21),
+        lty = c(1, 0, 0),
         bg = grDevices::adjustcolor("white", alpha.f = 0.66)
     )
     legend(
         x = "topleft", col = "black", lty = 0, pch = NA,
-        legend = c(sprintf("R = %.2f", R), sprintf("MSE = %.2f", MSE), sprintf("MAE = %.2f", MAE)),
+        legend = c(sprintf("R\u00b2 = %.2f", R2), sprintf("MSE = %.2f", MSE), sprintf("MAE = %.2f", MAE)),
         bg = grDevices::adjustcolor("white", alpha.f = 0.66)
     )
 }
