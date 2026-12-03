@@ -11,6 +11,8 @@
 
 - `plot_frm()` no longer moves predictions far outside the measured RT range onto the border of that range, and the corresponding legend entry ("y notin [min(x) - mu; max(x) + mu]") and red point color were removed.
   Points are now always drawn at their predicted value, and MSE and MAE are calculated from the unmodified predictions.
+
+
 # FastRet 1.5.4
 
 - Docs site: pages are now deployed with `clean: true`, so pages whose source was removed (e.g. an old `TODOS.md`) no longer linger on https://spang-lab.github.io/FastRet/.
