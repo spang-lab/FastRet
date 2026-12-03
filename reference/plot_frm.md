@@ -5,8 +5,10 @@ a FastRet Model (FRM). Supports plotting cross-validation (CV)
 predictions and fitted predictions on the training set, as well as their
 adjusted variants when the model has been adjusted via
 [`adjust_frm()`](https://spang-lab.github.io/FastRet/reference/adjust_frm.md).
-Coloring highlights points within 1 minute of the identity line and
-simple outliers.
+Coloring highlights points within 1 minute of the identity line. The
+legend reports the coefficient of determination (R squared,
+`1 - SSE / SST`), the mean squared error (MSE) and the mean absolute
+error (MAE).
 
 ## Usage
 

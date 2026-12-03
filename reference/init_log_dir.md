@@ -25,8 +25,8 @@ directory.
 ``` r
 SE <- as.environment(list(session = list(token = "asdf")))
 init_log_dir(SE)
-#> 2026-11-06 14:44:04.19 Start: init_log_dir
-#> 2026-11-06 14:44:04.19 Logdir: /tmp/RtmpgmE7hk/FastRet/asdf
+#> 2026-12-03 20:17:54.91 Start: init_log_dir
+#> 2026-12-03 20:17:54.91 Logdir: /tmp/Rtmp6ch5G3/FastRet/asdf
 dir.exists(SE$logdir)
 #> [1] TRUE
 ```

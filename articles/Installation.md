@@ -36,8 +36,7 @@ When installing a JDK, there are a few things to look out for, e.g.:
     during the installation process. This is necessary for the `rJava`
     package to find the SDK installation. Depending on the SDK vendor
     you choose, the option might be named differently.
-2.  macOS users must use at least R-4.1.2.
-3.  Linux users should run `R CMD javareconf` after installing the JDK
+2.  Linux users should run `R CMD javareconf` after installing the JDK
     to make sure that R can find the JDK.
 
 ## Install FastRet
