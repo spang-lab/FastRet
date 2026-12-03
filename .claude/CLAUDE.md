@@ -105,7 +105,7 @@ rhub and a version-increment check. The pkgdown site builds from
   `R CMD javareconf` if rcdk fails to load (see the Installation vignette).
 - Key Imports: `rcdk`, `glmnet`, `xgboost`, `data.table`, `future`, `cluster`, `shiny`
   (≥1.8.1), `shinyjs`/`shinyhelper`/`bslib`/`DT` (GUI), `openxlsx`, `withr`.
-- R ≥ 4.1.0.
+- R ≥ 4.3.0 (set by the hard dependency xgboost).
 
 ## Data
 

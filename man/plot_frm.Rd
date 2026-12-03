@@ -31,7 +31,9 @@ Creates scatter plots of measured vs. predicted retention times (RT) for a
 FastRet Model (FRM). Supports plotting cross-validation (CV) predictions and
 fitted predictions on the training set, as well as their adjusted variants
 when the model has been adjusted via \code{\link[=adjust_frm]{adjust_frm()}}. Coloring highlights
-points within 1 minute of the identity line and simple outliers.
+points within 1 minute of the identity line. The legend reports the
+coefficient of determination (R squared, \code{1 - SSE / SST}), the mean squared
+error (MSE) and the mean absolute error (MAE).
 }
 \examples{
 frm <- read_rp_lasso_model_rds()

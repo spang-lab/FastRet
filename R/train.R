@@ -405,11 +405,18 @@ adjust_frm <- function(frm,
         folds <- createFolds(seq_len(nrow(df)), k = nfolds)
         train_dfs <- lapply(folds, function(idx) df[-idx, ])
         test_dfs <- lapply(folds, function(idx) df[idx, ])
+        # adjust_frm() expects the RT measured on the new column in column
+        # `RT` of `new_data`. In `df` that value is stored as `RT_ADJ`, whereas
+        # `RT` holds the RT of the original column, so we must rename first.
+        new_dfs <- lapply(train_dfs, function(d) {
+            d$RT <- d$RT_ADJ
+            d[, intersect(c("NAME", "SMILES", "INCHIKEY", "RT"), colnames(d)), drop = FALSE]
+        })
         verbose <-  max(verbose - 1, 0)
         seeds <- sample.int(.Machine$integer.max, nfolds)
         dbgf("Training adjustment models for %d folds", nfolds)
         models <- mapply(
-            adjust_frm, list(frm), train_dfs, list(predictors),
+            adjust_frm, list(frm), new_dfs, list(predictors),
             nfolds, verbose, seeds, FALSE, adj_type,
             MoreArgs = list(add_cds = add_cds, match_rts = match_rts, match_keys = match_keys),
             SIMPLIFY = FALSE, USE.NAMES = FALSE
@@ -421,7 +428,10 @@ adjust_frm <- function(frm,
             SIMPLIFY = FALSE
         )
         preds <- unname(unlist(preds_per_fold)[order(unlist(folds))])
-        stats <- mapply(get_stats, test_dfs, models, SIMPLIFY = FALSE)
+        stats <- mapply(
+            function(test_df, model) get_stats(test_df, model, y = test_df$RT_ADJ),
+            test_dfs, models, SIMPLIFY = FALSE
+        )
         frm$adj$cv <- named(folds, models, stats, preds)
         logf("Finished cross validation")
     }
@@ -942,18 +952,22 @@ ensure_no_NAs <- function(df, cols, label) {
 #' @description Get RMSE, Rsquared, MAE and %below1min for a specific dataset and model.
 #' @param data dataframe with retention time in the first column
 #' @param model object useable as input for [predict()]
+#' @param y Observed retention times to compare the predictions against.
+#' Defaults to `df$RT`. For adjusted models, pass the RT of the new column.
+#' @details
+#' Rsquared is the coefficient of determination `1 - SSE / SST` (0 if all
+#' observed values are identical). Up to v1.5.4 it was the squared Pearson
+#' correlation, which is blind to systematic errors in slope and offset.
 #' @examples
 #' df <- data.frame(RT = c(1, 2))
 #' df[[CDFeatures[1]]] <- c(0.3, 0.8)
 #' lm_mod <- stats::lm(RT ~ ., data = df)
 #' get_stats(df, lm_mod)
-get_stats <- function(df, model) {
-    X <- as.matrix(df[, colnames(df) %in% CDFeatures])
-    y <- df$RT
+get_stats <- function(df, model, y = df$RT) {
     yhat <- predict(model, df, type = "response")
     measures <- c(
         RMSE = sqrt(mean((y - yhat)^2)),
-        Rsquared = cor(y, yhat, on_zero_sd = 0)^2,
+        Rsquared = rsq(y, yhat, on_zero_sst = 0),
         MAE = mean(abs(y - yhat)),
         pBelow1Min = sum(abs(y - yhat) < 1.0) / length(y)
     )
@@ -1179,6 +1193,9 @@ plot_params_perf <- function(x = fit_gbtree(),
                              print = TRUE,
                              pdfpath = NULL,
                              type = "box") {
+    if (!requireNamespace("ggplot2", quietly = TRUE)) {
+        stop("Package 'ggplot2' is required for this plot. Please install it first.")
+    }
     .data <- ggplot2::.data
     df <- cbind(x$param_grid, x$cv_results)
     params <- colnames(x$param_grid)
@@ -1265,6 +1282,9 @@ get_param_grid <- function(size = "large", nthread = NULL) {
 #' # because it means implementing multi-processing was not a waste of time.
 #'
 benchmark_find_params <- function() {
+    if (!requireNamespace("ggplot2", quietly = TRUE)) {
+        stop("Package 'ggplot2' is required for this plot. Please install it first.")
+    }
     .data <- ggplot2::.data
     RP <- FastRet::RP
     steps <- c(1, 2, 4, 8, 16)

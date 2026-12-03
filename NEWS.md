@@ -1,3 +1,24 @@
+# FastRet 1.5.5
+
+- Fixed the cross-validation in `adjust_frm()`: the models of the individual folds were trained to predict the retention time of the original column instead of the retention time of the new column.
+  As a result, the CV predictions (`frm$adj$cv$preds`, shown by `plot_frm(type = "scatter.cv.adj")` and in the "Adjust" tab of the GUI) were unadjusted base-model predictions, and the CV statistics (`frm$adj$cv$stats`) were calculated against the wrong retention times.
+  The adjustment model itself (`frm$adj$model`) and predictions made with it were not affected.
+
+- `Rsquared` in `frm$cv$stats` and `frm$adj$cv$stats` is now the coefficient of determination (`1 - SSE / SST`) instead of the squared Pearson correlation.
+  The squared correlation ignores systematic errors in slope and offset, so the new values are lower wherever predictions are biased, and can be negative for predictions worse than the mean.
+
+- `plot_frm()` now reports R² (coefficient of determination) instead of the Pearson correlation `R`.
+
+- `plot_frm()` no longer moves predictions far outside the measured RT range onto the border of that range, and the corresponding legend entry ("y notin [min(x) - mu; max(x) + mu]") and red point color were removed.
+  Points are now always drawn at their predicted value, and MSE and MAE are calculated from the unmodified predictions.
+
+- FastRet now requires R >= 4.3.0 (previously 4.1.0).
+  This only states what was already the case for installations from CRAN: the current version of the hard dependency xgboost requires R >= 4.3.0.
+
+- ggplot2 moved from Imports to Suggests and rlang is no longer a dependency.
+  Both were only used by internal helper plots; all plots of the public API and the GUI use base graphics.
+
+
 # FastRet 1.5.4
 
 - Docs site: pages are now deployed with `clean: true`, so pages whose source was removed (e.g. an old `TODOS.md`) no longer linger on https://spang-lab.github.io/FastRet/.

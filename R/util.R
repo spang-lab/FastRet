@@ -108,13 +108,24 @@ collect <- function(xx) {
 
 # Misc (Private) #####
 
-cor <- function(x, y, on_zero_sd = NA) {
-    sd_x <- sd(x)
-    sd_y <- sd(y)
-    if (sd_x == 0 || sd_y == 0) {
-        return(on_zero_sd)
-    }
-    stats::cor(x, y)
+#' @noRd
+#' @title Coefficient of determination
+#' @description
+#' Calculates R squared as `1 - SSE / SST`, where SSE is the sum of squared
+#' differences between observed and predicted values and SST is the sum of
+#' squared differences between the observed values and their mean. Unlike the
+#' squared Pearson correlation, this penalizes systematic errors in slope and
+#' offset. It can be negative for predictions worse than the mean of `y`.
+#' @param y Numeric vector of observed values.
+#' @param yhat Numeric vector of predicted values.
+#' @param on_zero_sst Value to return if all observed values are identical.
+#' @examples
+#' rsq(c(1, 2, 3), c(1, 2, 3)) # 1
+#' rsq(c(1, 2, 3), c(2, 4, 6)) # -6 (squared correlation would be 1)
+rsq <- function(y, yhat, on_zero_sst = NA) {
+    sst <- sum((y - mean(y))^2)
+    if (is.na(sst) || sst == 0) return(on_zero_sst)
+    1 - sum((y - yhat)^2) / sst
 }
 
 #' @noRd

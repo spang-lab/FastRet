@@ -27,8 +27,7 @@ If you do not have a suitable JDK installed, you can download and install it fro
 When installing a JDK, there are a few things to look out for, e.g.:
 
 1. Windows users should activate the update of "JavaSoft registry keys" during the installation process. This is necessary for the `rJava` package to find the SDK installation. Depending on the SDK vendor you choose, the option might be named differently.
-2. macOS users must use at least R-4.1.2.
-3. Linux users should run `R CMD javareconf` after installing the JDK to make sure that R can find the JDK.
+2. Linux users should run `R CMD javareconf` after installing the JDK to make sure that R can find the JDK.
 
 [Adoptium Working Group]: https://adoptium.net/de/temurin/releases
 [Azul]: https://www.azul.com/downloads/?package=jdk#download-openjdk

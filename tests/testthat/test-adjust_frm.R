@@ -212,3 +212,41 @@ test_that("adjust_frm works with lm, lasso, ridge, gbtree", {
 
     expect_error(adjust_frm(frm, new, adj_type = "foo"))
 })
+
+test_that("adjust_frm cross-validates against the RT of the new column", {
+    # Regression test: up to v1.5.4 the fold models were trained to predict the
+    # RT of the original column, so CV predictions and CV stats did not reflect
+    # the performance of the adjustment model at all.
+    frm <- readRDS(pkg_file("extdata/RP_lasso_model.rds"))
+    new <- read_rpadj_xlsx()
+    afm <- adjust_frm(frm, new, nfolds = 5, verbose = 0, seed = 42, predictors = 1, adj_type = "lm")
+    df <- afm$adj$df
+    cv <- afm$adj$cv
+
+    # Fold models must be trained on RT_ADJ of their training samples
+    for (i in seq_along(cv$folds)) {
+        expect_equal(cv$models[[i]]$adj$df$RT_ADJ, df$RT_ADJ[-cv$folds[[i]]])
+    }
+
+    # CV predictions must estimate RT_ADJ, not the RT of the original column
+    mae_new <- mean(abs(cv$preds - df$RT_ADJ))
+    mae_old <- mean(abs(cv$preds - df$RT))
+    expect_lt(mae_new, mae_old)
+
+    # CV stats must be calculated against RT_ADJ as well
+    i <- 1
+    test_df <- df[cv$folds[[i]], ]
+    expect_equal(cv$stats[[i]], get_stats(test_df, cv$models[[i]], y = test_df$RT_ADJ))
+    expect_equal(
+        cv$stats[[i]][["MAE"]],
+        round(mean(abs(cv$preds[cv$folds[[i]]] - test_df$RT_ADJ)), 2)
+    )
+})
+
+test_that("rsq returns the coefficient of determination", {
+    expect_equal(rsq(c(1, 2, 3), c(1, 2, 3)), 1)
+    expect_equal(rsq(c(1, 2, 3), c(2, 2, 2)), 0)
+    expect_equal(rsq(c(1, 2, 3), c(2, 4, 6)), -6) # squared correlation would be 1
+    expect_true(is.na(rsq(c(2, 2), c(1, 3))))
+    expect_equal(rsq(c(2, 2), c(1, 3), on_zero_sst = 0), 0)
+})
