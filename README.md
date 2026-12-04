@@ -5,7 +5,7 @@
 [![CRAN Downloads Badge](https://cranlogs.r-pkg.org/badges/grand-total/FastRet)](https://cranlogs.r-pkg.org/badges/grand-total/FastRet)
 <!-- badges: end -->
 
-# FastRet
+# FastRet <img src="man/figures/logo.svg" alt="" align="right" height="138" />
 
 FastRet is an R package for predicting retention times in liquid chromatography. It can be used through the R console or through a graphical user interface (GUI). The package is described in [Fadil et al. (2026)](https://doi.org/10.1021/acs.jcim.6c01344). The package's key features include the ability to
 
