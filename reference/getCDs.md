@@ -46,6 +46,6 @@ descriptors as remaining columns.
 
 ``` r
 cds <- getCDs(head(RP, 3), verbose = 1, nw = 1)
-#> 2026-12-03 21:20:16.61 Obtaining chemical descriptors for 3 molecules
-#> 2026-12-03 21:20:16.62 Finished obtaining chemical descriptors in 0.02s
+#> 2026-12-04 09:46:33.27 Obtaining chemical descriptors for 3 molecules
+#> 2026-12-04 09:46:33.28 Finished obtaining chemical descriptors in 0.01s
 ```

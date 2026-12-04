@@ -1,5 +1,10 @@
 # Changelog
 
+## FastRet 1.6.1
+
+- The package has a logo: a chromatogram whose main peak is timed by a
+  stopwatch, next to a decision tree that stands for the fitted model.
+
 ## FastRet 1.6.0
 
 - FastRet now requires xgboost \>= 3.1.2.1, the first xgboost 3 release

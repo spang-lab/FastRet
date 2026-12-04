@@ -24,7 +24,7 @@ A string representing the current system time in the specified format.
 
 ``` r
 now()            # e.g. "2024-06-12 16:09:32.41"
-#> [1] "2026-12-03 21:20:16.92"
+#> [1] "2026-12-04 09:46:33.66"
 now("%H:%M:%S")  # e.g. "16:09:32"
-#> [1] "21:20:16"
+#> [1] "09:46:33"
 ```
